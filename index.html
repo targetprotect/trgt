@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promo Code Activation</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            text-align: center;
+            max-width: 400px;
+        }
+        button {
+            background-color: #ff0000;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #e50000;
+        }
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+        }
+        .countdown {
+            color: #ff0000;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Dear Customer!</h2>
+        <p>Thank you for choosing our store. As a token of our appreciation for your loyalty, 
+        we've prepared a special promo code for your next purchase.</p>
+        
+        <div class="countdown">Please wait... <span id="seconds">3</span> seconds</div>
+        
+        <button id="activateBtn" disabled>Activate</button>
+        <div id="message"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Получаем email из URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const email = urlParams.get('email');
+            
+            const btn = document.getElementById('activateBtn');
+            const messageEl = document.getElementById('message');
+            const secondsEl = document.getElementById('seconds');
+            
+            // Если email не найден в URL
+            if (!email) {
+                messageEl.innerHTML = '<p style="color: red;">Error: Email parameter missing from URL</p>';
+                return;
+            }
+            
+            // Обратный отсчет
+            let seconds = 3;
+            const countdown = setInterval(() => {
+                seconds--;
+                secondsEl.textContent = seconds;
+                
+                if (seconds <= 0) {
+                    clearInterval(countdown);
+                    document.querySelector('.countdown').style.display = 'none';
+                    btn.disabled = false;
+                }
+            }, 1000);
+            
+            // Обработчик нажатия на кнопку
+            btn.addEventListener('click', function() {
+                btn.disabled = true;
+                btn.textContent = 'Processing...';
+                
+                // Отправляем данные в SheetDB
+                fetch('https://sheetdb.io/api/v1/z228tdr8msulh', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        data: {
+                            Email: email,
+                            Timestamp: new Date().toISOString(),
+                            Type: 'Click'
+                        }
+                    })
+                })
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    messageEl.innerHTML = '<p style="color: green;">Your promo code has been activated. Further instructions will be sent to your email.</p>';
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    messageEl.innerHTML = '<p style="color: red;">Error activating promo code. Please try again.</p>';
+                    btn.disabled = false;
+                    btn.textContent = 'Activate';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
