@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Promo Code Activation</title>
+    <title>Profile Access</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -48,31 +48,18 @@
 </head>
 <body>
     <div class="container">
-        <h2>Dear Customer!</h2>
-        <p>Thank you for choosing our store. As a token of our appreciation for your loyalty, 
-        we've prepared a special promo code for your next purchase.</p>
+        <h2>Dear User</h2>
+        <p>You are about to proceed to view the profile.</p>
         
         <div class="countdown">Please wait... <span id="seconds">3</span> seconds</div>
         
-        <button id="activateBtn" disabled>Activate</button>
-        <div id="message"></div>
+        <button id="viewBtn" disabled>View</button>
     </div>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            // Получаем email из URL
-            const urlParams = new URLSearchParams(window.location.search);
-            const email = urlParams.get('email');
-            
-            const btn = document.getElementById('activateBtn');
-            const messageEl = document.getElementById('message');
+            const btn = document.getElementById('viewBtn');
             const secondsEl = document.getElementById('seconds');
-            
-            // Если email не найден в URL
-            if (!email) {
-                messageEl.innerHTML = '<p style="color: red;">Error: Email parameter missing from URL</p>';
-                return;
-            }
             
             // Обратный отсчет
             let seconds = 3;
@@ -89,38 +76,9 @@
             
             // Обработчик нажатия на кнопку
             btn.addEventListener('click', function() {
-                btn.disabled = true;
-                btn.textContent = 'Processing...';
-                
-                // Отправляем данные в SheetDB
-                fetch('https://sheetdb.io/api/v1/z228tdr8msulh', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify({
-                        data: {
-                            Email: email,
-                            Timestamp: new Date().toISOString(),
-                            Type: 'Click'
-                        }
-                    })
-                })
-                .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.json();
-                })
-                .then(data => {
-                    messageEl.innerHTML = '<p style="color: green;">Your promo code has been activated. Further instructions will be sent to your email.</p>';
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    messageEl.innerHTML = '<p style="color: red;">Error activating promo code. Please try again.</p>';
-                    btn.disabled = false;
-                    btn.textContent = 'Activate';
-                });
+                // Здесь можно добавить логику перехода
+                window.location.href = 'https://allyouneedis2000.online/dating/?flow=544&subid=rbl15';
+                alert('Redirect to profile...');
             });
         });
     </script>
